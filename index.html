@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Engineering Assignment</title>
+    <style>
+        /* NAV */
+:root{
+  --nav-bg: #ffffff;
+  --nav-ink: #0f1724;
+  --muted: #6b7280;
+  --accent: #0ea5a4;        /* teal-ish primary */
+  --accent-contrast: #ffffff;
+  --cta-hover: #0b8f8d;
+  --focus: 3px rgba(14,165,164,0.25);
+  --gap: 1rem;
+  --gap-sm: 0.5rem;
+  --container-pad: 1rem;
+  --nav-height: 64px;
+  --radius: 10px;
+  --transition: 240ms cubic-bezier(.2,.9,.2,1);
+}
+
+/* Base reset for nav scope */
+.nav {
+  background: var(--nav-bg);
+  color: var(--nav-ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  border-bottom: 1px solid rgba(15,23,36,0.06);
+  position: relative;
+  z-index: 40;
+}
+
+/* Inner wrapper */
+.nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--container-pad) * 0.5) var(--container-pad);
+  gap: var(--gap);
+  height: var(--nav-height);
+}
+
+/* Brand */
+.nav__brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+.nav__logo-text {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-size: 1.0625rem; /* ~17px */
+}
+
+/* Desktop menu container hidden on mobile */
+.nav__menu-desktop {
+  display: none; /* mobile-first: hidden until breakpoint */
+  align-items: center;
+  gap: var(--gap);
+}
+
+/* Links */
+.nav__links {
+  display: flex;
+  gap: calc(var(--gap) * 0.75);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nav__link {
+  display: inline-block;
+  padding: 0.5rem 0.25rem;
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 500;
+  border-radius: 6px;
+  transition: color var(--transition), background var(--transition);
+}
+.nav__link:focus,
+.nav__link:hover {
+  color: var(--nav-ink);
+  outline: none;
+  background: rgba(14,165,164,0.04);
+}
+.nav__link:focus-visible {
+  box-shadow: var(--focus);
+  border-radius: 6px;
+}
+
+/* Actions */
+.nav__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+.nav__login {
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 500;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+}
+.nav__login:focus,
+.nav__login:hover { color: var(--nav-ink); }
+.nav__login:focus-visible { box-shadow: var(--focus); }
+
+.nav__cta {
+  display: inline-block;
+  text-decoration: none;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.03);
+  transition: transform var(--transition), background var(--transition);
+}
+.nav__cta:focus,
+.nav__cta:hover { background: var(--cta-hover); transform: translateY(-1px); }
+.nav__cta:focus-visible { box-shadow: var(--focus); outline: none; }
+
+/* Hamburger - visible on mobile */
+.nav__hamburger {
+  background: transparent;
+  border: none;
+  padding: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.nav__hamburger:focus-visible {
+  box-shadow: var(--focus);
+  outline: none;
+}
+.icon { display: block; fill: currentColor; stroke: currentColor; color: var(--nav-ink); }
+
+/* Mobile slide-down menu */
+.nav__mobile-menu {
+  width: 100%;
+  overflow: hidden;
+  transition: max-height var(--transition), opacity var(--transition);
+  max-height: 0;
+  opacity: 0;
+  background: var(--nav-bg);
+  border-top: 1px solid rgba(15,23,36,0.04);
+}
+
+/* When open add a class to animate */
+.nav__mobile-menu--open {
+  opacity: 1;
+  max-height: 80vh; /* generous allowance for content */
+}
+
+/* Mobile inner */
+.nav__mobile-inner {
+  padding: 0.75rem var(--container-pad) calc(var(--container-pad) * 1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+/* Mobile links styling */
+.nav__mobile-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.nav__mobile-link {
+  display: block;
+  padding: 0.75rem 0.5rem;
+  text-decoration: none;
+  border-radius: var(--radius);
+  color: var(--nav-ink);
+  font-weight: 600;
+}
+.nav__mobile-link:hover,
+.nav__mobile-link:focus {
+  background: rgba(14,165,164,0.04);
+}
+.nav__mobile-link:focus-visible { box-shadow: var(--focus); outline: none; }
+
+/* Mobile CTAs */
+.nav__mobile-cta {
+  display: flex;
+  gap: var(--gap-sm);
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+.nav__login--mobile {
+  padding: 0.55rem 0.75rem;
+  text-decoration: none;
+  color: var(--muted);
+  border-radius: 8px;
+  font-weight: 600;
+}
+.nav__cta--mobile {
+  padding: 0.55rem 0.9rem;
+  text-decoration: none;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+/* Focus visible for buttons/links */
+button:focus-visible, a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: 8px;
+}
+
+/* Breakpoint: Desktop styles */
+@media (min-width: 768px) {
+  .nav__inner { padding: 0 1.5rem; }
+
+  /* Show desktop menu */
+  .nav__menu-desktop { display: flex; }
+
+  /* Hide mobile hamburger & mobile menu on desktop */
+  .nav__hamburger { display: none; }
+  .nav__mobile-menu { display: none !important; }
+
+  /* Tweak link colors for desktop */
+  .nav__link { color: var(--muted); }
+  .nav__link:hover { color: var(--nav-ink); }
+}
+
+/* Small visual niceties */
+.nav__brand, .nav__menu-desktop a { -webkit-tap-highlight-color: transparent; }
+
+/* HERO */
+:root{
+  /* color system */
+  --hero-bg: #ffffff;
+  --hero-text: #0f1724;
+  --hero-muted: #525861;
+  --accent: #0ea5a4;
+  --accent-contrast: #ffffff;
+
+  /* spacing & layout */
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1.25rem;
+  --space-lg: 2rem;
+  --container-max: 1100px;
+
+  /* animation */
+  --anim-dur: 600ms;
+  --anim-ease: cubic-bezier(.2,.9,.2,1);
+}
+
+/* Base hero container */
+.hero {
+  background: var(--hero-bg);
+  color: var(--hero-text);
+  padding: calc(var(--space-lg) * 0.75) var(--space-md);
+  display: block;
+}
+
+/* inner constrained layout */
+.hero__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-columns: 1fr;
+  align-items: center;
+}
+
+/* Content column */
+.hero__content {
+  /* entrance animation */
+  transform: translateY(10px);
+  opacity: 0;
+  animation: hero-fade-slide var(--anim-dur) var(--anim-ease) forwards;
+  animation-delay: 120ms;
+}
+
+/* Headline (fluid sizes) */
+.hero__title {
+  margin: 0 0 var(--space-sm) 0;
+  line-height: 1.02;
+  font-weight: 800;
+  color: var(--hero-text);
+
+  /* fluid size: clamp(min, preferred, max) */
+  font-size: clamp(1.625rem, 3.8vw, 2.6rem);    /* ~26-42px */
+  letter-spacing: -0.01em;
+}
+
+/* Subtext (one-line supporting subtext) */
+.hero__sub {
+  margin: 0 0 var(--space-md) 0;
+  color: var(--hero-muted);
+  font-weight: 500;
+  font-size: clamp(0.95rem, 1.8vw, 1.125rem);  /* ~15-18px */
+  max-width: 56ch;
+}
+
+/* CTAs */
+.hero__ctas {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Primary CTA - looks like a button */
+.hero__btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: transform 180ms var(--anim-ease), box-shadow 180ms var(--anim-ease);
+  font-size: 1rem;
+}
+
+/* Primary styling */
+.hero__btn--primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  box-shadow: 0 6px 18px rgba(14,165,164,0.12);
+}
+.hero__btn--primary:hover,
+.hero__btn--primary:focus {
+  transform: translateY(-2px);
+}
+
+/* Secondary link-style CTA */
+.hero__btn--link {
+  background: transparent;
+  color: var(--hero-text);
+  opacity: 0.85;
+  padding: 0.5rem 0.6rem;
+  font-weight: 600;
+}
+.hero__btn--link:hover,
+.hero__btn--link:focus {
+  text-decoration: underline;
+  opacity: 1;
+}
+
+/* Illustration column */
+.hero__illustration {
+  display: block;
+  width: 100%;
+  transform: translateY(14px);
+  opacity: 0;
+  animation: hero-fade-slide var(--anim-dur) var(--anim-ease) forwards;
+  animation-delay: 240ms;
+}
+
+/* SVG styling */
+.illustration {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-width: 720px;
+  margin-inline: auto;
+  pointer-events: none; /* decorative */
+}
+
+/* Animation keyframes */
+@keyframes hero-fade-slide {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Focus-visible for keyboard users */
+a:focus-visible, .hero__btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(14,165,164,0.14), 0 6px 18px rgba(14,165,164,0.06);
+  border-radius: 10px;
+}
+
+/* Accessibility: respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .hero__content,
+  .hero__illustration,
+  .illustration {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Breakpoint: two-column layout on >=768px */
+@media (min-width: 768px) {
+  .hero {
+    padding: calc(var(--space-lg) * 0.9) var(--space-lg);
+  }
+
+  .hero__inner {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+    align-items: center;
+  }
+
+  .hero__content {
+    padding-right: var(--space-md);
+  }
+
+  .illustration {
+    max-width: 520px;
+  }
+
+  /* Slightly larger headline on wider screens */
+  .hero__title {
+    font-size: clamp(2rem, 3.6vw, 3.2rem); /* scales up */
+  }
+}
+
+    /* SERVICES */
+:root {
+  --svc-bg: #f8fafb;          /* neutral page background */
+  --card-bg: #ffffff;         /* card background */
+  --muted: #5b636b;          /* body/content muted text */
+  --text: #0f1724;           /* primary text */
+  --accent: #0ea5a4;         /* contrasting accent for icons */
+  --gap: 1rem;
+  --gutter: 1rem;
+  --radius: 12px;
+  --shadow: 0 6px 20px rgba(16,24,40,0.06);
+  --card-pad: 1.125rem;
+  --transition: 200ms cubic-bezier(.2,.9,.2,1);
+}
+
+/* Section wrapper */
+.services {
+  background: var(--svc-bg);
+  color: var(--text);
+  padding: calc(var(--gutter) * 1.25);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  height: 400px;
+}
+
+/* Inner max-width wrapper */
+.services__wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* Heading */
+.services__title {
+  margin: 0 0 0.25rem 0;
+  font-weight: 800;
+  font-size: clamp(1.125rem, 2.4vw, 1.5rem); /* fluid */
+}
+.services__intro {
+  margin: 0 0 1rem 0;
+  color: var(--muted);
+  font-size: clamp(0.95rem, 1.6vw, 1.05rem);
+}
+
+/* Grid */
+.services__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-items: stretch; /* helps equal heights */
+  grid-auto-rows: 1fr;  /* ensures rows same height for grid items */
+}
+
+/* Each service list item */
+.service {
+  margin: 0;
+  padding: 0;
+}
+
+/* Card */
+.service__card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: var(--card-pad);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  transition: transform var(--transition), box-shadow var(--transition);
+  outline: none;
+}
+
+/* Make card focusable and keyboard-friendly */
+.service__card:focus {
+  box-shadow: 0 10px 30px rgba(16,24,40,0.12);
+  transform: translateY(-4px);
+}
+
+/* Card hover for pointer devices */
+.service__card:hover {
+  transform: translateY(-4px);
+}
+
+/* Media/icon area */
+.service__media {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* Icon styling: accent fill */
+.service__icon {
+  display: inline-block;
+  flex: 0 0 auto;
+  fill: var(--accent);
+  width: 40px;
+  height: 40px;
+}
+
+/* Head and title */
+.service__head {
+  display: block;
+}
+.service__name {
+  margin: 0;
+  font-size: clamp(1rem, 1.8vw, 1.125rem);
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Description: 1-2 lines */
+.service__desc {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: clamp(0.95rem, 1.6vw, 1rem);
+  line-height: 1.35;
+  /* clamp-ish truncation not required — allow up to two lines visually if needed */
+}
+
+/* Footer / kicker */
+.service__foot {
+  margin-top: auto; /* pushes to bottom to equalize spacing */
+  display: block;
+}
+.service__kicker {
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Focus-visible for accessibility */
+.service__card:focus-visible {
+  box-shadow: 0 0 0 4px rgba(14,165,164,0.12);
+  border-radius: calc(var(--radius) - 2px);
+}
+
+/* Responsive columns */
+/* small tablet: 2 columns */
+@media (min-width: 600px) {
+  .services__grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: calc(var(--gap) * 1.15);
+  }
+}
+
+/* large screens: 4 columns */
+@media (min-width: 1100px) {
+  .services__grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: calc(var(--gap) * 1.25);
+  }
+}
+
+/* Reduce motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .service__card, .service__card:hover, .service__card:focus {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Small visual polish */
+.services__grid li:last-child .service__card { /* example tweak if needed */ }
+
+/* CONTACT */
+/* CONTACT - polished styles */
+:root{
+  --c-bg: #ffffff;
+  --c-ink: #0f1724;
+  --c-muted: #6b7280;
+  --c-accent: #0ea5a4;
+  --c-accent-600: #059e97;
+  --c-error: #dc2626;
+  --radius: 12px;
+  --gap-xs: 0.5rem;
+  --gap-sm: 1rem;
+  --container-pad: 1rem;
+  --shadow-soft: 0 8px 24px rgba(15,23,42,0.06);
+  --transition: 180ms cubic-bezier(.2,.9,.2,1);
+  font-synthesis: none;
+}
+
+/* form container */
+.contact{
+  background: var(--c-bg);
+  color: var(--c-ink);
+  padding: calc(var(--container-pad) * 0.9);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  max-width: 920px;
+  margin: 0 auto;
+  border-radius: calc(var(--radius) * 0.8);
+  box-shadow: var(--shadow-soft);
+  margin-top: 50px;
+  margin-bottom: 50px;
+}
+
+/* headings */
+.contact__title{
+  margin: 0 0 0.25rem 0;
+  font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.contact__lead{
+  margin: 0 0 1rem 0;
+  color: var(--c-muted);
+  font-size: clamp(0.95rem, 1.4vw, 1rem);
+}
+
+/* success */
+.contact__success{
+  background: #ecfdf5;
+  border: 1px solid rgba(14,165,164,0.12);
+  color: #064e4b;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 14px rgba(8,12,20,0.03);
+}
+
+/* grid - mobile first */
+.contact__grid{
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gap-sm);
+}
+
+/* field */
+.contact__field{
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+}
+.contact__field--full{ grid-column: 1 / -1; }
+
+/* labels */
+.contact__label{
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--c-ink);
+}
+.contact__label--inline{
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--c-ink);
+}
+
+/* inputs */
+.contact__input,
+.contact__textarea{
+  font: inherit;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid #e6e9ee;
+  background: #fff;
+  color: var(--c-ink);
+  transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+  min-height: 2.6rem;
+  outline: none;
+}
+.contact__textarea{ resize: vertical; min-height: 9rem; }
+
+/* checkbox layout */
+.contact__checkbox-wrap{
+  display:flex;
+  gap:0.75rem;
+  align-items:flex-start;
+}
+.contact__checkbox{
+  margin-top: 0.15rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--c-accent);
+  flex: 0 0 auto;
+}
+
+/* button */
+.contact__btn{
+  background: linear-gradient(180deg,var(--c-accent),var(--c-accent-600));
+  color: #fff;
+  border: none;
+  padding: 0.65rem 0.95rem;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(14,165,164,0.12);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.contact__btn:hover{ transform: translateY(-3px); box-shadow: 0 12px 30px rgba(14,165,164,0.14); }
+.contact__btn:active{ transform: translateY(-1px); }
+
+/* errors */
+.contact__error{
+  color: var(--c-error);
+  font-size: 0.9rem;
+  min-height: 1.1em;
+}
+
+/* aria-invalid visual (applies to inputs/textarea via attribute) */
+[aria-invalid="true"]{
+  border-color: rgba(220,38,38,0.9);
+  box-shadow: 0 0 0 6px rgba(220,38,38,0.05);
+}
+
+/* required mark */
+.contact__required{ color: var(--c-error); font-weight:700; margin-left:0.12rem; }
+
+/* submit alignment on mobile (left) */
+.contact__submit{ display:flex; justify-content:flex-start; align-items:center; }
+
+/* focus-visible for keyboard users */
+:where(input:focus-visible, textarea:focus-visible, button:focus-visible){
+  outline: none;
+  box-shadow: 0 0 0 6px rgba(14,165,164,0.12);
+  border-radius: 10px;
+}
+
+/* larger layouts: name + email side-by-side and submit aligned */
+@media (min-width: 768px){
+  .contact__grid{
+    grid-template-columns: 1fr 1fr;
+    gap: calc(var(--gap-sm) * 1.1);
+  }
+  .contact__field--full{ grid-column: 1 / -1; }
+  .contact__submit{ grid-column: 2 / 3; justify-content:flex-start; }
+}
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce){
+  .contact__input, .contact__textarea, .contact__btn{ transition: none !important; }
+}
+
+/* FOOTER */
+:root {
+  --footer-bg: #fbfcfd;
+  --footer-ink: #0f1724;
+  --footer-muted: #475569;
+  --footer-accent: #0ea5a4;
+  --footer-border: rgba(15,23,36,0.06);
+  --footer-gap: 1rem;
+  --footer-pad: 1.25rem;
+  --footer-radius: 8px;
+  --focus: 3px rgba(14,165,164,0.14);
+}
+
+/* Footer base */
+.site-footer {
+  background: var(--footer-bg);
+  color: var(--footer-ink);
+  border-top: 1px solid var(--footer-border);
+  padding: var(--footer-pad);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  font-size: 0.95rem;
+}
+
+/* Inner grid: mobile-first stacking */
+.site-footer__inner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--footer-gap);
+  max-width: 1100px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+/* Column common */
+.site-footer__col {
+  padding: 0;
+}
+
+/* Titles */
+.site-footer__title {
+  margin: 0 0 0.5rem 0;
+  font-weight: 700;
+  color: var(--footer-ink);
+  font-size: 1rem;
+}
+
+/* Links list */
+.site-footer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.site-footer__link {
+  color: var(--footer-muted);
+  text-decoration: none;
+  display: inline-block;
+}
+.site-footer__link:hover,
+.site-footer__link:focus {
+  color: var(--footer-ink);
+  text-decoration: underline;
+}
+
+/* Contact */
+.site-footer__contact-line { margin: 0 0 0.4rem 0; color: var(--footer-muted); }
+.site-footer__contact-link { color: var(--footer-muted); text-decoration: none; }
+.site-footer__contact-link:hover,
+.site-footer__contact-link:focus { color: var(--footer-ink); text-decoration: underline; }
+
+/* Social */
+.site-footer__social {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+.site-footer__social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--footer-muted);
+  text-decoration: none;
+  transition: background 160ms ease, transform 160ms ease;
+}
+.site-footer__social-link svg { display: block; fill: currentColor; }
+
+/* hover & focus state */
+.site-footer__social-link:hover,
+.site-footer__social-link:focus {
+  background: rgba(14,165,164,0.08);
+  color: var(--footer-accent);
+  transform: translateY(-3px);
+  outline: none;
+}
+.site-footer__social-link:focus {
+  box-shadow: var(--focus);
+}
+
+/* Legal */
+.site-footer__legal {
+  margin: 0;
+  color: var(--footer-muted);
+  font-size: 0.9rem;
+}
+
+/* Two-column layout on medium screens */
+@media (min-width: 768px) {
+  .site-footer__inner {
+    grid-template-columns: 1fr 1fr;
+    gap: calc(var(--footer-gap) * 1.25);
+  }
+
+  .site-footer__meta {
+    justify-self: end;
+    text-align: right;
+  }
+
+  .site-footer__contact { text-align: left; }
+}
+
+/* Three-column layout on large screens */
+@media (min-width: 1024px) {
+  .site-footer__inner {
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: start;
+  }
+
+  .site-footer__meta { text-align: right; justify-self: end; }
+}
+
+/* Focus visible for keyboard users on links */
+a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: 6px;
+}
+
+/* Small polish for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .site-footer__social-link { transition: none; transform: none; }
+}
+
+    </style>
+</head>
+<body>
+    <!-- NAVIGATION FRAGMENT START -->
+<nav class="nav" aria-label="Main navigation">
+  <div class="nav__inner">
+    <!-- Brand -->
+    <a class="nav__brand" href="#" aria-label="Homepage">
+      <span class="nav__logo-text">BrightWave</span>
+    </a>
+
+    <!-- Desktop Links / Actions -->
+    <div class="nav__menu-desktop">
+      <ul class="nav__links" role="menubar" aria-label="Primary">
+        <li role="none"><a role="menuitem" class="nav__link" href="#">Home</a></li>
+        <li role="none"><a role="menuitem" class="nav__link" href="#">Services</a></li>
+        <li role="none"><a role="menuitem" class="nav__link" href="#">Pricing</a></li>
+        <li role="none"><a role="menuitem" class="nav__link" href="#">Contact</a></li>
+      </ul>
+
+      <div class="nav__actions">
+        <a class="nav__login" href="#">Log in</a>
+        <a class="nav__cta" href="#">Get Started</a>
+      </div>
+    </div>
+
+    <!-- Hamburger for mobile -->
+    <button
+      class="nav__hamburger"
+      id="nav-toggle"
+      aria-controls="nav-menu"
+      aria-expanded="false"
+      aria-label="Open navigation menu"
+      type="button"
+    >
+      <!-- Inline SVG: Hamburger -->
+      <svg class="icon icon--hamburger" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="3" y="5" width="18" height="2" rx="1"></rect>
+        <rect x="3" y="11" width="18" height="2" rx="1"></rect>
+        <rect x="3" y="17" width="18" height="2" rx="1"></rect>
+      </svg>
+      <!-- Inline SVG: Close (hidden by default; toggled via JS class) -->
+      <svg class="icon icon--close" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="display:none">
+        <path d="M6 6 L18 18 M6 18 L18 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile slide-down menu -->
+  <div id="nav-menu" class="nav__mobile-menu" role="region" aria-label="Mobile menu" hidden>
+    <div class="nav__mobile-inner">
+      <ul class="nav__mobile-links" role="menu" aria-label="Primary mobile">
+        <li role="none"><a role="menuitem" class="nav__mobile-link" href="#">Home</a></li>
+        <li role="none"><a role="menuitem" class="nav__mobile-link" href="#">Services</a></li>
+        <li role="none"><a role="menuitem" class="nav__mobile-link" href="#">Pricing</a></li>
+        <li role="none"><a role="menuitem" class="nav__mobile-link" href="#">Contact</a></li>
+      </ul>
+
+      <div class="nav__mobile-cta">
+        <a class="nav__login nav__login--mobile" href="#">Log in</a>
+        <a class="nav__cta nav__cta--mobile" href="#">Get Started</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- HERO FRAGMENT START -->
+<section class="hero" aria-labelledby="hero-title" role="region">
+  <div class="hero__inner">
+    <!-- TEXT COLUMN -->
+    <div class="hero__content" aria-hidden="false">
+      <h1 id="hero-title" class="hero__title">
+        Build delightful products faster.
+      </h1>
+      <p class="hero__sub">
+        Ship features confidently with an intuitive toolkit designed for teams — faster, cleaner, and beautifully.
+      </p>
+
+      <div class="hero__ctas">
+        <a class="hero__btn hero__btn--primary" href="#" role="button">Get Started</a>
+        <a class="hero__btn hero__btn--link" href="#">Learn more</a>
+      </div>
+    </div>
+
+    <!-- ILLUSTRATION COLUMN -->
+    <div class="hero__illustration" aria-hidden="false">
+      <!-- Inline SVG illustration with accessible text -->
+      <svg
+        class="illustration"
+        viewBox="0 0 800 560"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-labelledby="ill-title ill-desc"
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <title id="ill-title">Abstract product illustration</title>
+        <desc id="ill-desc">Decorative abstract illustration showing layered shapes and a device mockup to represent product design and collaboration.</desc>
+
+        <!-- background blob -->
+        <defs>
+          <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#e6fffa"/>
+            <stop offset="1" stop-color="#cffafe"/>
+          </linearGradient>
+        </defs>
+
+        <rect width="800" height="560" fill="transparent" />
+
+        <g transform="translate(80,40)">
+          <ellipse cx="300" cy="220" rx="260" ry="180" fill="url(#g1)" opacity="0.95"></ellipse>
+
+          <!-- device mockup -->
+          <rect x="160" y="60" width="320" height="200" rx="18" fill="#fff" stroke="#e6e9ee" stroke-width="2" />
+          <rect x="200" y="100" width="240" height="120" rx="8" fill="#f8fafc" />
+          <circle cx="540" cy="80" r="10" fill="#fde68a" opacity="0.9" />
+
+          <!-- small cards -->
+          <rect x="120" y="280" width="110" height="70" rx="10" fill="#f0f9ff" />
+          <rect x="250" y="300" width="160" height="90" rx="12" fill="#fff" stroke="#e6e9ee" />
+          <rect x="430" y="260" width="150" height="110" rx="12" fill="#fef3c7" opacity="0.9" />
+
+          <!-- accents -->
+          <circle cx="80" cy="60" r="22" fill="#c7f9ef" />
+          <circle cx="720" cy="440" r="34" fill="#fce7f3" opacity="0.9" />
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+<!-- HERO FRAGMENT END -->
+
+<!-- SERVICES FRAGMENT START -->
+<section class="services" aria-labelledby="services-heading" role="region">
+  <div class="services__wrap">
+    <h2 id="services-heading" class="services__title">What we offer</h2>
+    <p class="services__intro">Practical features to help your team deliver faster with confidence.</p>
+
+    <ul class="services__grid" role="list" aria-label="Features list">
+      <!-- Feature 1 -->
+      <li class="service" role="listitem">
+        <article class="service__card" role="article" aria-labelledby="svc-1-title" tabindex="0">
+          <div class="service__media" aria-hidden="true">
+            <!-- Inline SVG icon (accent applied via CSS variable) -->
+            <svg class="service__icon" width="40" height="40" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/>
+            </svg>
+          </div>
+
+          <header class="service__head">
+            <h3 id="svc-1-title" class="service__name">Fast deployment</h3>
+          </header>
+
+          <p class="service__desc">
+            Ship features quickly using automated pipelines and pre-built templates — from idea to production in minutes.
+          </p>
+
+          <div class="service__foot" aria-hidden="true">
+            <!-- optional tiny hint or status -->
+            <span class="service__kicker">Continuous delivery</span>
+          </div>
+        </article>
+      </li>
+
+      <!-- Feature 2 -->
+      <li class="service" role="listitem">
+        <article class="service__card" role="article" aria-labelledby="svc-2-title" tabindex="0">
+          <div class="service__media" aria-hidden="true">
+            <svg class="service__icon" width="40" height="40" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+              <path d="M12 1L3 5v6c0 5 3.8 9.7 9 11 5.2-1.3 9-6 9-11V5l-9-4zM11 14h2v2h-2zM11 7h2v5h-2z"/>
+            </svg>
+          </div>
+
+          <header class="service__head">
+            <h3 id="svc-2-title" class="service__name">Secure by design</h3>
+          </header>
+
+          <p class="service__desc">
+            Built-in encryption, role-based access and automated audits help you meet compliance and keep data safe.
+          </p>
+
+          <div class="service__foot" aria-hidden="true">
+            <span class="service__kicker">Enterprise-ready</span>
+          </div>
+        </article>
+      </li>
+
+      <!-- Feature 3 -->
+      <li class="service" role="listitem">
+        <article class="service__card" role="article" aria-labelledby="svc-3-title" tabindex="0">
+          <div class="service__media" aria-hidden="true">
+            <svg class="service__icon" width="40" height="40" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+              <path d="M3 13h2v-2H3v2zm4 0h2v-2H7v2zm4 0h2v-2h-2v2zm4 0h2v-2h-2v2zm4 0h2v-2h-2v2zM3 17h18v2H3v-2zM3 5v6h18V5H3z"/>
+            </svg>
+          </div>
+
+          <header class="service__head">
+            <h3 id="svc-3-title" class="service__name">Scalable architecture</h3>
+          </header>
+
+          <p class="service__desc">
+            Scale seamlessly from prototype to production with auto-scaling services and performance monitoring.
+          </p>
+
+          <div class="service__foot" aria-hidden="true">
+            <span class="service__kicker">Scale on demand</span>
+          </div>
+        </article>
+      </li>
+
+      <!-- Feature 4 -->
+      <li class="service" role="listitem">
+        <article class="service__card" role="article" aria-labelledby="svc-4-title" tabindex="0">
+          <div class="service__media" aria-hidden="true">
+            <svg class="service__icon" width="40" height="40" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+              <path d="M12 2a7 7 0 00-7 7v3H4l4 4 4-4h-1V9a3 3 0 016 0v3h-1l4 4 4-4h-1V9a7 7 0 00-7-7z"/>
+            </svg>
+          </div>
+
+          <header class="service__head">
+            <h3 id="svc-4-title" class="service__name">24/7 support</h3>
+          </header>
+
+          <p class="service__desc">
+            Our support team and detailed docs help you move forward any time — with fast SLAs for critical issues.
+          </p>
+
+          <div class="service__foot" aria-hidden="true">
+            <span class="service__kicker">Always-on help</span>
+          </div>
+        </article>
+      </li>
+    </ul>
+  </div>
+</section>
+<!-- SERVICES FRAGMENT END -->
+<!-- CONTACT FORM FRAGMENT START -->
+<form id="contact-form" class="contact" novalidate aria-labelledby="contact-heading" autocomplete="on">
+  <h2 id="contact-heading" class="contact__title">Contact us</h2>
+  <p class="contact__lead">Have a question or want to work together? Send us a message and we'll reply soon.</p>
+
+  <!-- Success message (hidden until submit success) -->
+  <div id="contact-success" class="contact__success" role="status" aria-live="polite" hidden tabindex="-1">
+    <strong>Thank you!</strong> Your message has been received. We'll get back to you shortly.
+  </div>
+
+  <div class="contact__grid">
+    <!-- Full name -->
+    <div class="contact__field">
+      <label for="cf-name" class="contact__label">Full name <span aria-hidden="true" class="contact__required">*</span></label>
+      <input id="cf-name" name="name" type="text" autocomplete="name" required class="contact__input" aria-describedby="cf-name-error" />
+      <span id="cf-name-error" class="contact__error" aria-live="assertive" aria-hidden="true"></span>
+    </div>
+
+    <!-- Email -->
+    <div class="contact__field">
+      <label for="cf-email" class="contact__label">Email <span aria-hidden="true" class="contact__required">*</span></label>
+      <input id="cf-email" name="email" type="email" autocomplete="email" required class="contact__input" aria-describedby="cf-email-error" />
+      <span id="cf-email-error" class="contact__error" aria-live="assertive" aria-hidden="true"></span>
+    </div>
+
+    <!-- Subject (full width) -->
+    <div class="contact__field contact__field--full">
+      <label for="cf-subject" class="contact__label">Subject</label>
+      <input id="cf-subject" name="subject" type="text" autocomplete="off" class="contact__input" aria-describedby="cf-subject-error" />
+      <span id="cf-subject-error" class="contact__error" aria-live="assertive" aria-hidden="true"></span>
+    </div>
+
+    <!-- Message (full width) -->
+    <div class="contact__field contact__field--full">
+      <label for="cf-message" class="contact__label">Message <span aria-hidden="true" class="contact__required">*</span></label>
+      <textarea id="cf-message" name="message" rows="6" required class="contact__textarea" aria-describedby="cf-message-error"></textarea>
+      <span id="cf-message-error" class="contact__error" aria-live="assertive" aria-hidden="true"></span>
+    </div>
+
+    <!-- Consent checkbox (full width) -->
+    <div class="contact__field contact__field--full">
+      <div class="contact__checkbox-wrap">
+        <input id="cf-consent" name="consent" type="checkbox" required class="contact__checkbox" aria-describedby="cf-consent-error" />
+        <label for="cf-consent" class="contact__label--inline">I consent to having this website store my submitted information for the purpose of responding to my request. <span aria-hidden="true" class="contact__required">*</span></label>
+      </div>
+      <span id="cf-consent-error" class="contact__error" aria-live="assertive" aria-hidden="true"></span>
+    </div>
+
+    <!-- Submit -->
+    <div class="contact__field contact__submit">
+      <button type="submit" class="contact__btn">Send message</button>
+    </div>
+  </div>
+</form>
+
+<!-- FOOTER FRAGMENT START -->
+<footer class="site-footer" role="contentinfo" aria-labelledby="footer-heading">
+  <div class="site-footer__inner">
+    <h2 id="footer-heading" class="visually-hidden">Footer</h2>
+
+    <!-- Quick links -->
+    <nav class="site-footer__col site-footer__links" aria-label="Quick links">
+      <h3 class="site-footer__title">Quick links</h3>
+      <ul class="site-footer__list" role="list">
+        <li><a class="site-footer__link" href="#">Home</a></li>
+        <li><a class="site-footer__link" href="#">Services</a></li>
+        <li><a class="site-footer__link" href="#">Pricing</a></li>
+        <li><a class="site-footer__link" href="#">Contact</a></li>
+      </ul>
+    </nav>
+
+    <!-- Contact info -->
+    <address class="site-footer__col site-footer__contact" aria-label="Contact information">
+      <h3 class="site-footer__title">Contact</h3>
+      <p class="site-footer__contact-line">
+        <a class="site-footer__contact-link" href="mailto:hello@example.com">hello@example.com</a>
+      </p>
+      <p class="site-footer__contact-line">
+        <a class="site-footer__contact-link" href="tel:+1234567890">+1 (234) 567-890</a>
+      </p>
+    </address>
+
+    <!-- Social & copyright -->
+    <div class="site-footer__col site-footer__meta" aria-label="Social and legal">
+      <div class="site-footer__social" role="navigation" aria-label="Follow us">
+        <a class="site-footer__social-link" href="https://twitter.com/" target="_blank" rel="noopener noreferrer" title="Twitter">
+          <!-- Twitter SVG -->
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M22 5.92c-.64.28-1.33.48-2.06.57a3.6 3.6 0 0 0 1.57-1.98 7.18 7.18 0 0 1-2.28.87 3.58 3.58 0 0 0-6.1 3.26A10.16 10.16 0 0 1 3.16 4.8a3.57 3.57 0 0 0 1.11 4.77c-.52-.02-1.02-.16-1.45-.4v.04a3.58 3.58 0 0 0 2.87 3.51c-.32.09-.66.14-1.01.14-.25 0-.5-.02-.74-.07a3.59 3.59 0 0 0 3.34 2.49A7.19 7.19 0 0 1 2 19.53a10.14 10.14 0 0 0 5.5 1.61c6.6 0 10.22-5.47 10.22-10.22v-.47A7.2 7.2 0 0 0 22 5.92z"/>
+          </svg>
+          <span class="visually-hidden">Twitter</span>
+        </a>
+
+        <a class="site-footer__social-link" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" title="LinkedIn">
+          <!-- LinkedIn SVG -->
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4.98 3.5A2.5 2.5 0 1 0 4.98 8.5a2.5 2.5 0 0 0 0-5zm.02 5.5H2V21h3V9zM9 9H6v12h3V9zm4.5 0h-2.9v12h2.9v-6.5c0-3.6 4.1-3.9 4.1 0V21h3v-7.5c0-6.6-7.2-6.35-9.1-3.1V9z"/>
+          </svg>
+          <span class="visually-hidden">LinkedIn</span>
+        </a>
+
+        <a class="site-footer__social-link" href="https://github.com/" target="_blank" rel="noopener noreferrer" title="GitHub">
+          <!-- GitHub SVG -->
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 .5A12 12 0 0 0 0 12.7c0 5.3 3.4 9.8 8.2 11.4.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.5-1.3-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.6 1.1 1.6 1.1 1 .1 1.8.7 2.4 1 .1-.8.4-1.4.8-1.7-2.7-.3-5.5-1.4-5.5-6A4.6 4.6 0 0 1 7 8.7 4.3 4.3 0 0 1 7.1 6S8 5.7 12 8.3c4 .1 4.9-1.2 4.9-1.2a4.3 4.3 0 0 1 .1 2 4.6 4.6 0 0 1 1.3 3.2c0 4.6-2.8 5.6-5.5 5.9.4.3.7 1 .7 2v3c0 .3.2.7.8.6A12 12 0 0 0 24 .5z"/>
+          </svg>
+          <span class="visually-hidden">GitHub</span>
+        </a>
+      </div>
+
+      <p class="site-footer__legal">© 2025 BrightWave. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- minimal utility class for screen-reader-only text -->
+<style>
+  .visually-hidden {
+    position: absolute !important;
+    height: 1px; width: 1px;
+    overflow: hidden;
+    clip: rect(1px, 1px, 1px, 1px);
+    white-space: nowrap;
+    border: 0; padding: 0; margin: -1px;
+  }
+</style>
+<!-- FOOTER FRAGMENT END -->
+
+<script>
+  // Minimal JS to toggle mobile menu and keep aria attributes in sync.
+  (function () {
+    const btn = document.getElementById('nav-toggle');
+    const menu = document.getElementById('nav-menu');
+    const hamburgerIcon = btn.querySelector('.icon--hamburger');
+    const closeIcon = btn.querySelector('.icon--close');
+
+    function openMenu() {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      // swap icons
+      if (hamburgerIcon) hamburgerIcon.style.display = 'none';
+      if (closeIcon) closeIcon.style.display = '';
+      // allow animation by forcing reflow then set max-height via class
+      menu.classList.add('nav__mobile-menu--open');
+      // trap focus simplified: move focus to first link
+      const firstLink = menu.querySelector('a');
+      if (firstLink) firstLink.focus();
+    }
+
+    function closeMenu() {
+      btn.setAttribute('aria-expanded', 'false');
+      if (hamburgerIcon) hamburgerIcon.style.display = '';
+      if (closeIcon) closeIcon.style.display = 'none';
+      menu.classList.remove('nav__mobile-menu--open');
+      // after transition, hide for assistive tech
+      const onEnd = () => {
+        menu.hidden = true;
+        menu.removeEventListener('transitionend', onEnd);
+      };
+      menu.addEventListener('transitionend', onEnd);
+      // return focus to hamburger
+      btn.focus();
+    }
+
+    btn.addEventListener('click', function () {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      if (expanded) closeMenu();
+      else openMenu();
+    });
+
+    // Close on Escape when menu open
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') {
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        if (expanded) closeMenu();
+      }
+    });
+
+    // If viewport resizes to desktop, ensure mobile menu is hidden and aria reset
+    let mql = window.matchMedia('(min-width: 768px)');
+    function handleResize(e) {
+      if (e.matches) {
+        // desktop
+        menu.hidden = true;
+        menu.classList.remove('nav__mobile-menu--open');
+        btn.setAttribute('aria-expanded', 'false');
+        if (hamburgerIcon) hamburgerIcon.style.display = '';
+        if (closeIcon) closeIcon.style.display = 'none';
+      }
+    }
+    mql.addListener(handleResize);
+    handleResize(mql);
+  })();
+
+  (function ContactFormEnhancement() {
+  const form = document.getElementById('contact-form');
+  if (!form) return;
+
+  const successEl = document.getElementById('contact-success');
+
+  const fieldMap = [
+    { id: 'cf-name', required: true, type: 'text', errId: 'cf-name-error' },
+    { id: 'cf-email', required: true, type: 'email', errId: 'cf-email-error' },
+    { id: 'cf-subject', required: false, type: 'text', errId: 'cf-subject-error' },
+    { id: 'cf-message', required: true, type: 'text', errId: 'cf-message-error' },
+    { id: 'cf-consent', required: true, type: 'checkbox', errId: 'cf-consent-error' }
+  ];
+
+  function byId(id){ return document.getElementById(id); }
+
+  // Basic but safe email regex
+  function isValidEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+  function showError(el, errEl, msg){
+    if (!errEl || !el) return;
+    el.setAttribute('aria-invalid', 'true');
+    errEl.textContent = msg;
+    errEl.setAttribute('aria-hidden', 'false');
+  }
+
+  function clearError(el, errEl){
+    if (!errEl || !el) return;
+    el.removeAttribute('aria-invalid');
+    errEl.textContent = '';
+    errEl.setAttribute('aria-hidden', 'true');
+  }
+
+  // live validation on blur
+  fieldMap.forEach(f => {
+    const el = byId(f.id);
+    const err = byId(f.errId);
+    if (!el || !err) return;
+    err.setAttribute('aria-hidden', 'true');
+    el.addEventListener('blur', () => {
+      // required check
+      if (f.required) {
+        if (f.type === 'checkbox') {
+          if (!el.checked) { showError(el, err, 'Please confirm consent'); return; }
+        } else {
+          if (!el.value || el.value.trim() === '') { showError(el, err, 'This field is required'); return; }
+        }
+      }
+      // email format
+      if (f.type === 'email' && el.value && !isValidEmail(el.value.trim())) {
+        showError(el, err, 'Enter a valid email address'); return;
+      }
+      clearError(el, err);
+    });
+  });
+
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    // clear previous
+    const invalids = [];
+    fieldMap.forEach(f => {
+      const el = byId(f.id);
+      const err = byId(f.errId);
+      if (!el || !err) return;
+      clearError(el, err);
+      if (f.required) {
+        if (f.type === 'checkbox') {
+          if (!el.checked) { showError(el, err, 'Please confirm consent'); invalids.push(el); return; }
+        } else {
+          if (!el.value || el.value.trim() === '') { showError(el, err, 'This field is required'); invalids.push(el); return; }
+        }
+      }
+      if (f.type === 'email' && el.value && !isValidEmail(el.value.trim())) {
+        showError(el, err, 'Enter a valid email address'); invalids.push(el); return;
+      }
+    });
+
+    if (invalids.length) {
+      // focus first invalid
+      const first = invalids[0];
+      if (first && typeof first.focus === 'function') first.focus();
+      return;
+    }
+
+    // success: reveal successEl and announce to screen readers
+    if (successEl) {
+      // customize message a bit
+      const nameVal = (byId('cf-name') && byId('cf-name').value) ? byId('cf-name').value.trim() : '';
+      const emailVal = (byId('cf-email') && byId('cf-email').value) ? byId('cf-email').value.trim() : '';
+
+      successEl.innerHTML = ''; // clear
+      const strong = document.createElement('strong');
+      strong.textContent = 'Thank you! ';
+      successEl.appendChild(strong);
+      const text = document.createTextNode(
+        `Your message has been received${emailVal ? ' — we will reply to ' + emailVal : ''}.`
+      );
+      successEl.appendChild(text);
+
+      successEl.hidden = false;
+      successEl.removeAttribute('aria-hidden');
+      successEl.setAttribute('tabindex', '-1'); // make focusable
+      successEl.focus({ preventScroll: false });
+
+      // reset form after small delay
+      setTimeout(() => {
+        form.reset();
+        // hide success message after a bit (optional)
+        // successEl.hidden = true;
+      }, 700);
+    }
+  });
+})();
+
+</script>
+<!-- NAVIGATION FRAGMENT END -->
+
+</body>
+</html>
