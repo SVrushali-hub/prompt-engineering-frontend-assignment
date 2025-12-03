@@ -447,12 +447,15 @@ a:focus-visible, .hero__btn:focus-visible {
 }
 
 /* Section wrapper */
+
 .services {
   background: var(--svc-bg);
   color: var(--text);
   padding: calc(var(--gutter) * 1.25);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-  height: 400px;
+  min-height: 200px;           
+  overflow: visible;          
+  box-sizing: border-box;      
 }
 
 /* Inner max-width wrapper */
@@ -622,12 +625,14 @@ a:focus-visible, .hero__btn:focus-visible {
   color: var(--c-ink);
   padding: calc(var(--container-pad) * 0.9);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  width: 100%;
+  box-sizing: border-box;
   max-width: 920px;
-  margin: 0 auto;
+  margin: 2rem auto;          
   border-radius: calc(var(--radius) * 0.8);
   box-shadow: var(--shadow-soft);
-  margin-top: 50px;
-  margin-bottom: 50px;
+  position: relative;          
+  z-index: 1;                 
 }
 
 /* headings */
@@ -659,6 +664,9 @@ a:focus-visible, .hero__btn:focus-visible {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--gap-sm);
+  align-items: start;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* field */
@@ -758,9 +766,25 @@ a:focus-visible, .hero__btn:focus-visible {
     gap: calc(var(--gap-sm) * 1.1);
   }
   .contact__field--full{ grid-column: 1 / -1; }
-  .contact__submit{ grid-column: 2 / 3; justify-content:flex-start; }
+  /* place submit under the grid but make its layout robust */
+  .contact__submit{
+    grid-column: 2 / 3;
+    justify-content:flex-start;
+    align-items:center;
+  }
 }
 
+/* fallback for very narrow screens to avoid layout collapse */
+@media (max-width: 420px) {
+  .contact{
+    padding: 0.75rem;
+    margin: 1rem 0;
+  }
+  .contact__btn{
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
 /* reduced motion */
 @media (prefers-reduced-motion: reduce){
   .contact__input, .contact__textarea, .contact__btn{ transition: none !important; }
